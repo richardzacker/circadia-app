@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Color Art – Order & Project Management</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #root { height: 100%; }
+    body { font-family: 'Inter', sans-serif; background: #F4F6FA; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c0c8d8; border-radius: 3px; }
+
+    /* Layout */
+    .app { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 230px; min-width: 230px; background: #1B3A6B; display: flex; flex-direction: column; height: 100%; }
+    .sidebar-logo { padding: 22px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; gap: 12px; }
+    .logo-badge { width: 38px; height: 38px; border-radius: 10px; background: #C8972B; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #1B3A6B; flex-shrink: 0; }
+    .logo-text { color: #fff; font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .logo-sub { color: rgba(255,255,255,.45); font-size: 11px; }
+    .sidebar-nav { flex: 1; overflow-y: auto; padding: 16px 12px; }
+    .nav-section-label { color: rgba(255,255,255,.35); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; padding: 0 12px; margin-bottom: 6px; margin-top: 16px; }
+    .nav-section-label:first-child { margin-top: 0; }
+    .nav-link { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.65); background: none; border: none; cursor: pointer; text-align: left; transition: background .15s, color .15s; }
+    .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-link.active { background: #C8972B; color: #fff; }
+    .nav-link svg { flex-shrink: 0; }
+    .sidebar-footer { padding: 14px 20px; border-top: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.25); font-size: 11px; }
+
+    /* Mobile topbar */
+    .topbar { background: #fff; border-bottom: 1px solid #DDE2EE; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .topbar-title { font-weight: 700; color: #1a202c; font-size: 15px; line-height: 1.2; }
+    .topbar-sub { color: #a0aec0; font-size: 11px; }
+    .topbar-avatar { width: 32px; height: 32px; border-radius: 50%; background: #C8972B; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 6px; border-radius: 8px; }
+    .hamburger:hover { background: #f3f4f6; }
+
+    /* Main content */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+    .content { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+    /* Mobile overlay */
+    .mobile-overlay { display: none; position: fixed; inset: 0; z-index: 40; }
+    .mobile-overlay.open { display: flex; }
+    .overlay-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); }
+    .mobile-sidebar { position: relative; width: 230px; z-index: 50; }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .hamburger { display: block; }
+      .content { padding: 16px; }
+    }
+
+    /* Cards & surfaces */
+    .card { background: #fff; border-radius: 16px; border: 1px solid #DDE2EE; }
+    .card:hover { box-shadow: 0 4px 20px rgba(27,58,107,.08); }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; border-radius: 10px; border: none; cursor: pointer; transition: opacity .15s, background .15s; font-family: inherit; }
+    .btn-primary { background: #1B3A6B; color: #fff; padding: 8px 16px; font-size: 13px; }
+    .btn-primary:hover { background: #163260; }
+    .btn-secondary { background: #fff; color: #374151; border: 1px solid #DDE2EE; padding: 8px 16px; font-size: 13px; }
+    .btn-secondary:hover { background: #f9fafb; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 7px 14px; font-size: 12px; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-icon { padding: 7px; border-radius: 8px; background: none; border: none; cursor: pointer; transition: background .15s; }
+    .btn-icon:hover { background: #f3f4f6; }
+
+    /* Page header */
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .page-title { font-size: 22px; font-weight: 800; color: #1B3A6B; }
+    .page-sub { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+    /* Search bar */
+    .search-wrap { position: relative; margin-bottom: 20px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
+    .search-input { width: 100%; border: 1px solid #DDE2EE; border-radius: 12px; padding: 10px 16px 10px 38px; font-size: 13px; font-family: inherit; outline: none; transition: border-color .15s; }
+    .search-input:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid #DDE2EE; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 13px; }
+    thead tr { background: #1B3A6B; }
+    thead th { padding: 12px 16px; text-align: left; color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+    tbody tr { border-top: 1px solid #DDE2EE; transition: background .1s; }
+    tbody tr:nth-child(even) { background: rgba(249,250,251,.8); }
+    tbody tr:hover { background: rgba(219,234,254,.3); }
+    tbody td { padding: 12px 16px; color: #374151; vertical-align: middle; }
+    .mono { font-family: monospace; font-size: 12px; }
+    .phone-link { color: #C8972B; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .phone-link:hover { text-decoration: underline; }
+
+    /* Status badges */
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-amber { background: #fef3c7; color: #d97706; }
+    .badge-green { background: #d1fae5; color: #059669; }
+    .badge-purple { background: #ede9fe; color: #7c3aed; }
+    .badge-gray { background: #f3f4f6; color: #6b7280; }
+    .badge-red { background: #fee2e2; color: #dc2626; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.4); padding: 16px; }
+    .modal { background: #fff; border-radius: 20px; box-shadow: 0 25px 50px rgba(0,0,0,.2); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+    .modal.wide { max-width: 680px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid #DDE2EE; }
+    .modal-header h2 { font-size: 17px; font-weight: 700; color: #1B3A6B; }
+    .modal-body { padding: 20px 24px 24px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+    /* Form fields */
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #1B3A6B; margin-bottom: 5px; }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid #DDE2EE; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-family: inherit; outline: none; transition: border-color .15s; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+    .field textarea { resize: none; }
+    .field input[type="color"] { padding: 4px; height: 40px; cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+    /* Tabs */
+    .tabs { display: inline-flex; background: #f3f4f6; border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+    .tab { padding: 8px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; background: none; color: #6b7280; transition: background .15s, color .15s; }
+    .tab.active { background: #fff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+    /* Calendar */
+    .cal-header { background: #1B3A6B; display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-radius: 16px 16px 0 0; }
+    .cal-header span { color: #fff; font-weight: 700; font-size: 15px; }
+    .cal-header button { color: #fff; background: none; border: none; cursor: pointer; font-size: 22px; padding: 0 8px; line-height: 1; opacity: .8; }
+    .cal-header button:hover { opacity: 1; }
+    .cal-days-header { display: grid; grid-template-columns: repeat(7, 1fr); background: #f9fafb; border-bottom: 1px solid #DDE2EE; }
+    .cal-day-label { padding: 8px 0; text-align: center; font-size: 10px; font-weight: 700; color: #9ca3af; text-transform: uppercase; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .cal-cell { min-height: 80px; border-right: 1px solid #DDE2EE; border-bottom: 1px solid #DDE2EE; padding: 6px; cursor: pointer; background: #fff; transition: background .1s; }
+    .cal-cell:hover { background: rgba(219,234,254,.2); }
+    .cal-cell.empty { background: #fafafa; cursor: default; }
+    .cal-cell.today .day-num { background: #C8972B; color: #fff; border-radius: 50%; }
+    .day-num { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 2px; }
+    .cal-event { font-size: 11px; color: #fff; border-radius: 4px; padding: 1px 5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 16px; background: #f9fafb; border-top: 1px solid #DDE2EE; border-radius: 0 0 16px 16px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4b5563; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+    /* Vendor cards */
+    .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .vendor-card { background: #fff; border-radius: 16px; border: 1px solid #DDE2EE; padding: 18px; transition: box-shadow .15s; }
+    .vendor-card:hover { box-shadow: 0 4px 20px rgba(27,58,107,.08); }
+    .vendor-actions { display: flex; gap: 4px; }
+    .vendor-detail { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4b5563; margin-top: 8px; }
+    .vendor-detail a { color: #C8972B; text-decoration: none; }
+    .vendor-detail a.email-link { color: #2563eb; }
+    .vendor-detail a:hover { text-decoration: underline; }
+
+    /* Doc cards */
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .doc-card { background: #fff; border-radius: 16px; border: 1px solid #DDE2EE; padding: 16px; transition: box-shadow .15s; position: relative; }
+    .doc-card:hover { box-shadow: 0 4px 20px rgba(27,58,107,.08); }
+    .doc-card:hover .doc-actions { opacity: 1; }
+    .doc-actions { opacity: 0; transition: opacity .15s; position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+    .file-icon { font-size: 32px; margin-bottom: 8px; }
+    .doc-name { font-weight: 600; color: #1f2937; font-size: 13px; line-height: 1.35; }
+    .doc-project { font-size: 12px; color: #6b7280; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .doc-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 11px; color: #9ca3af; }
+    .file-type-badge { text-transform: uppercase; font-weight: 700; background: #f3f4f6; color: #6b7280; padding: 2px 7px; border-radius: 5px; }
+    .upload-zone { border: 2px dashed #DDE2EE; border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; transition: background .15s; margin-bottom: 16px; }
+    .upload-zone:hover { background: #f9fafb; }
+    .upload-zone p { color: #9ca3af; font-size: 13px; margin-top: 6px; }
+
+    /* Punch list */
+    .punch-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { border-radius: 16px; border: 1px solid; padding: 16px; text-align: center; cursor: pointer; transition: box-shadow .15s; }
+    .stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+    .stat-card.ring { box-shadow: 0 0 0 2px currentColor; }
+    .stat-num { font-size: 32px; font-weight: 800; }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
+    .stat-red { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+    .stat-amber { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+    .stat-green { background: #f0fdf4; border-color: #bbf7d0; color: #16a34a; }
+    .punch-item { background: #fff; border-radius: 16px; border: 1px solid #DDE2EE; border-left: 4px solid; overflow: hidden; transition: box-shadow .15s; margin-bottom: 14px; }
+    .punch-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,.07); }
+    .punch-item-body { padding: 18px; }
+    .punch-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #6b7280; margin: 8px 0; }
+    .punch-notes { background: #f9fafb; border-radius: 8px; border: 1px solid #DDE2EE; padding: 10px 12px; font-size: 13px; color: #374151; margin-top: 10px; }
+    .punch-img { margin-top: 12px; border-radius: 12px; max-height: 160px; object-fit: cover; border: 1px solid #DDE2EE; }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .filter-select { border: 1px solid #DDE2EE; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-family: inherit; outline: none; }
+    .filter-select:focus { border-color: #93c5fd; }
+
+    /* Project list */
+    .project-row { background: #fff; border-radius: 16px; border: 1px solid #DDE2EE; border-left: 5px solid; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 12px; transition: box-shadow .15s; }
+    .project-row:hover { box-shadow: 0 4px 20px rgba(27,58,107,.08); }
+    .project-info { flex: 1; min-width: 0; }
+    .project-name { font-weight: 700; font-size: 15px; color: #111827; }
+    .project-client { font-size: 13px; color: #6b7280; margin-top: 2px; }
+    .project-dates { font-size: 12px; color: #9ca3af; margin-top: 8px; }
+
+    /* Inline flex helpers */
+    .flex { display: flex; }
+    .flex-center { display: flex; align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mt-1 { margin-top: 4px; }
+    .ml-auto { margin-left: auto; }
+    .text-bold { font-weight: 700; font-size: 14px; color: #1B3A6B; }
+    .text-sm { font-size: 13px; }
+    .empty-state { text-align: center; padding: 48px; color: #9ca3af; font-size: 14px; }
+
+    /* Photo preview in modal */
+    .photo-preview { position: relative; display: inline-block; }
+    .photo-preview img { border-radius: 12px; max-height: 128px; object-fit: cover; border: 1px solid #DDE2EE; }
+    .photo-remove { position: absolute; top: -8px; right: -8px; background: #ef4444; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef } = React;
+
+// ── Colors ──────────────────────────────────────────────────────────────────
+const CA_BLUE = "#1B3A6B";
+const CA_GOLD = "#C8972B";
+
+// ── SVG Icon helper ─────────────────────────────────────────────────────────
+function Icon({ d, size = 16, color = "currentColor", style = {} }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+      <path d={d} />
+    </svg>
+  );
+}
+const I = {
+  orders:   "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2",
+  projects: "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+  calendar: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+  vendor:   "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zm14 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75",
+  docs:     "M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z",
+  punch:    "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M12 12v6m-3-3h6",
+  plus:     "M12 5v14M5 12h14",
+  edit:     "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z",
+  trash:    "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16",
+  phone:    "M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.948V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z",
+  truck:    "M1 3h15v13H1zM16 8h4l3 3v5h-7V8zM5.5 21a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm11 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
+  close:    "M6 18L18 6M6 6l12 12",
+  upload:   "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12",
+  image:    "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+  download: "M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4",
+  search:   "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0",
+  menu:     "M4 6h16M4 12h16M4 18h16",
+  email:    "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+};
+
+// ── Status badge ─────────────────────────────────────────────────────────────
+function Badge({ status }) {
+  const map = {
+    "Ordered":     "badge badge-blue",
+    "In Transit":  "badge badge-amber",
+    "Delivered":   "badge badge-green",
+    "Active":      "badge badge-green",
+    "Planning":    "badge badge-purple",
+    "Closed":      "badge badge-gray",
+    "Open":        "badge badge-red",
+    "In Progress": "badge badge-amber",
+    "Resolved":    "badge badge-green",
+  };
+  return <span className={map[status] || "badge badge-gray"}>{status}</span>;
+}
+
+// ── File icon ────────────────────────────────────────────────────────────────
+function fileIcon(type) {
+  const m = { pdf:"🔴", dwg:"📐", xlsx:"📗", docx:"📘", png:"🖼️", jpg:"🖼️", jpeg:"🖼️" };
+  return m[type] || "📄";
+}
+
+// ── Modal ────────────────────────────────────────────────────────────────────
+function Modal({ title, onClose, children, wide }) {
+  return (
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className={`modal${wide ? " wide" : ""}`}>
+        <div className="modal-header">
+          <h2>{title}</h2>
+          <button className="btn-icon" onClick={onClose}><Icon d={I.close} size={18} /></button>
+        </div>
+        <div className="modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// ── Field ────────────────────────────────────────────────────────────────────
+function Field({ label, type = "text", value, onChange, options, required }) {
+  return (
+    <div className="field">
+      <label>{label}{required && <span style={{ color:"#ef4444" }}> *</span>}</label>
+      {type === "select" ? (
+        <select value={value} onChange={e => onChange(e.target.value)}>
+          <option value="">— Select —</option>
+          {options.map(o => <option key={o} value={o}>{o}</option>)}
+        </select>
+      ) : type === "textarea" ? (
+        <textarea rows={3} value={value} onChange={e => onChange(e.target.value)} />
+      ) : (
+        <input type={type} value={value} onChange={e => onChange(e.target.value)} />
+      )}
+    </div>
+  );
+}
+
+// ── Seed data ────────────────────────────────────────────────────────────────
+const INIT_ORDERS = [
+  { id:1, manufacturer:"Herman Miller", orderNum:"HM-2024-00412", confirmNum:"CF-88221", carrier:"FedEx Freight",  shipDate:"2025-03-10", arrivalDate:"2025-03-15", supportPhone:"1-888-443-4357", status:"In Transit" },
+  { id:2, manufacturer:"Steelcase",     orderNum:"SC-2024-77810", confirmNum:"CF-99312", carrier:"XPO Logistics",  shipDate:"2025-03-18", arrivalDate:"2025-03-22", supportPhone:"1-800-333-9939", status:"Ordered" },
+  { id:3, manufacturer:"Knoll",         orderNum:"KN-2024-55021", confirmNum:"CF-77401", carrier:"Old Dominion",   shipDate:"2025-02-28", arrivalDate:"2025-03-05", supportPhone:"1-800-343-5665", status:"Delivered" },
+];
+const INIT_PROJECTS = [
+  { id:1, name:"Centene Corp HQ – Floor 12 Refresh", client:"Centene Corporation", startDate:"2025-03-01", endDate:"2025-04-15", status:"Active",   color:"#2563EB" },
+  { id:2, name:"Edward Jones – Clayton Lobby",       client:"Edward Jones",        startDate:"2025-04-01", endDate:"2025-05-10", status:"Planning", color:"#7C3AED" },
+  { id:3, name:"SSM Health – Admin Suite",           client:"SSM Health",          startDate:"2025-02-10", endDate:"2025-03-20", status:"Active",   color:"#059669" },
+];
+const INIT_VENDORS = [
+  { id:1, company:"Midwest Delivery Co.",  contact:"Bob Harrington", phone:"314-555-0182", email:"bharrington@midwestdeliv.com", type:"Delivery" },
+  { id:2, company:"Pro Install Services",  contact:"Maria Santos",   phone:"314-555-0247", email:"msantos@proinstall.com",       type:"Installation" },
+  { id:3, company:"St. Louis Drayage",     contact:"Kevin Tran",     phone:"618-555-0399", email:"ktran@stldrayage.com",         type:"Drayage" },
+  { id:4, company:"Capital Electric",      contact:"Tom Blaine",     phone:"314-555-0510", email:"tblaine@capelec.com",          type:"Electrical" },
+];
+const INIT_DOCS = [
+  { id:1, name:"Centene Floor 12 – CAD Drawings.pdf",      project:"Centene Corp HQ – Floor 12 Refresh", uploadDate:"2025-02-15", type:"pdf",  size:"4.2 MB" },
+  { id:2, name:"Edward Jones Lobby – Elevation Plans.dwg", project:"Edward Jones – Clayton Lobby",       uploadDate:"2025-02-20", type:"dwg",  size:"8.7 MB" },
+  { id:3, name:"SSM Health – FF&E Schedule.xlsx",          project:"SSM Health – Admin Suite",           uploadDate:"2025-01-30", type:"xlsx", size:"1.1 MB" },
+];
+const INIT_PUNCH = [
+  { id:1, project:"Centene Corp HQ – Floor 12 Refresh", location:"Conference Room B", issue:"Chair base scratched – needs replacement", status:"Open",        notes:"Noticed during walk-through 3/12", date:"2025-03-12", image:null },
+  { id:2, project:"SSM Health – Admin Suite",           location:"Reception Area",    issue:"Panel alignment off by ~2 inches on south wall", status:"In Progress", notes:"Subcontractor notified",          date:"2025-03-05", image:null },
+];
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ORDERS
+// ══════════════════════════════════════════════════════════════════════════════
+function OrderManagement() {
+  const [orders, setOrders] = useState(INIT_ORDERS);
+  const [modal, setModal]   = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [search, setSearch]   = useState("");
+  const blank = { manufacturer:"", orderNum:"", confirmNum:"", carrier:"", shipDate:"", arrivalDate:"", supportPhone:"", status:"Ordered" };
+  const [form, setForm] = useState(blank);
+
+  const openAdd  = () => { setForm(blank); setEditing(null); setModal(true); };
+  const openEdit = o  => { setForm({...o}); setEditing(o.id); setModal(true); };
+  const save = () => {
+    if (!form.manufacturer || !form.orderNum) { alert("Manufacturer and Order # required."); return; }
+    if (editing) setOrders(orders.map(o => o.id === editing ? {...form, id:editing} : o));
+    else         setOrders([...orders, {...form, id:Date.now()}]);
+    setModal(false);
+  };
+  const del = id => { if (confirm("Delete this order?")) setOrders(orders.filter(o => o.id !== id)); };
+  const f = v => setForm(p => ({...p, ...v}));
+
+  const filtered = orders.filter(o =>
+    [o.manufacturer, o.orderNum, o.carrier].join(" ").toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <div className="page-title">Order Management</div>
+          <div className="page-sub">Track manufacturer orders, shipments, and delivery status</div>
+        </div>
+        <button className="btn btn-primary" onClick={openAdd}>
+          <Icon d={I.plus} size={14} color="#fff" /> New Order
+        </button>
+      </div>
+
+      <div className="search-wrap">
+        <Icon d={I.search} size={15} />
+        <input className="search-input" placeholder="Search manufacturer, order #, carrier…"
+          value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {["Manufacturer","Order #","Confirm #","Carrier","Ship Date","Arrival Date","Support #","Status",""].map(h =>
+                <th key={h}>{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 && <tr><td colSpan="9" className="empty-state">No orders found.</td></tr>}
+            {filtered.map(o => (
+              <tr key={o.id}>
+                <td style={{fontWeight:700, color:CA_BLUE}}>{o.manufacturer}</td>
+                <td className="mono">{o.orderNum}</td>
+                <td className="mono" style={{color:"#6b7280"}}>{o.confirmNum}</td>
+                <td>
+                  <span className="flex-center gap-2">
+                    <Icon d={I.truck} size={13} color="#9ca3af" />{o.carrier}
+                  </span>
+                </td>
+                <td>{o.shipDate}</td>
+                <td>{o.arrivalDate}</td>
+                <td><a className="phone-link" href={`tel:${o.supportPhone}`}><Icon d={I.phone} size={13} />{o.supportPhone}</a></td>
+                <td><Badge status={o.status} /></td>
+                <td>
+                  <span className="flex-center gap-2">
+                    <button className="btn-icon" style={{color:"#2563eb"}} onClick={() => openEdit(o)}><Icon d={I.edit} size={14} color="#2563eb" /></button>
+                    <button className="btn-icon" style={{color:"#dc2626"}} onClick={() => del(o.id)}><Icon d={I.trash} size={14} color="#dc2626" /></button>
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {modal && (
+        <Modal title={editing ? "Edit Order" : "Add New Order"} onClose={() => setModal(false)} wide>
+          <div className="grid-2">
+            <Field label="Manufacturer" value={form.manufacturer} onChange={v => f({manufacturer:v})} required />
+            <Field label="Status" type="select" options={["Ordered","In Transit","Delivered"]} value={form.status} onChange={v => f({status:v})} />
+            <Field label="Order / PO Number" value={form.orderNum} onChange={v => f({orderNum:v})} required />
+            <Field label="Confirmation Number" value={form.confirmNum} onChange={v => f({confirmNum:v})} />
+            <Field label="Carrier" value={form.carrier} onChange={v => f({carrier:v})} />
+            <Field label="Customer Support Phone" value={form.supportPhone} onChange={v => f({supportPhone:v})} />
+            <Field label="Ship Date" type="date" value={form.shipDate} onChange={v => f({shipDate:v})} />
+            <Field label="Arrival Date" type="date" value={form.arrivalDate} onChange={v => f({arrivalDate:v})} />
+          </div>
+          <div className="modal-footer">
+            <button className="btn btn-secondary" onClick={() => setModal(false)}>Cancel</button>
+            <button className="btn btn-primary" onClick={save}>{editing ? "Save Changes" : "Add Order"}</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════════════════════════════════════════════
+function CalendarView({ projects }) {
+  const today = new Date();
+  const [vd, setVd] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const [sel, setSel] = useState(null);
+
+  const yr = vd.getFullYear(), mo = vd.getMonth();
+  const firstDay = new Date(yr, mo, 1).getDay();
+  const daysInMo = new Date(yr, mo+1, 0).getDate();
+  const mName = vd.toLocaleString("default", {month:"long", year:"numeric"});
+
+  const eventsOn = d => {
+    const dt = new Date(yr, mo, d);
+    return projects.filter(p => {
+      const s = new Date(p.startDate+"T00:00:00"), e = new Date(p.endDate+"T00:00:00");
+      return dt >= s && dt <= e;
+    });
+  };
+
+  const cells = [];
+  for (let i=0; i<firstDay; i++) cells.push(null);
+  for (let d=1; d<=daysInMo; d++) cells.push(d);
+  const todayD = today.getFullYear()===yr && today.getMonth()===mo ? today.getDate() : null;
+
+  return (
+    <div style={{borderRadius:16, border:"1px solid #DDE2EE", overflow:"hidden"}}>
+      <div className="cal-header">
+        <button onClick={() => setVd(new Date(yr, mo-1, 1))}>‹</button>
+        <span>{mName}</span>
+        <button onClick={() => setVd(new Date(yr, mo+1, 1))}>›</button>
+      </div>
+      <div className="cal-days-header">
+        {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d =>
+          <div key={d} className="cal-day-label">{d}</div>)}
+      </div>
+      <div className="cal-grid">
+        {cells.map((d, i) => {
+          const evs = d ? eventsOn(d) : [];
+          return (
+            <div key={i}
+              className={`cal-cell${!d?" empty":""}${d===todayD?" today":""}`}
+              onClick={() => d && setSel({day:d, evs})}>
+              {d && <>
+                <div className="day-num">{d}</div>
+                {evs.slice(0,2).map(p =>
+                  <div key={p.id} className="cal-event" style={{background:p.color}}>
+                    {p.name.split("–")[0].trim()}
+                  </div>)}
+                {evs.length>2 && <div style={{fontSize:10,color:"#9ca3af"}}>+{evs.length-2} more</div>}
+              </>}
+            </div>
+          );
+        })}
+      </div>
+      <div className="cal-legend">
+        {projects.map(p => (
+          <span key={p.id} className="legend-item">
+            <span className="legend-dot" style={{background:p.color}}></span>
+            {p.name.split("–")[0].trim()}
+          </span>
+        ))}
+      </div>
+
+      {sel && (
+        <Modal title={`${mName.split(" ")[0]} ${sel.day}, ${yr}`} onClose={() => setSel(null)}>
+          {sel.evs.length === 0
+            ? <p style={{color:"#9ca3af",fontSize:14}}>No active projects on this day.</p>
+            : sel.evs.map(p => (
+                <div key={p.id} style={{background:p.color,borderRadius:12,padding:"12px 16px",marginBottom:10,color:"#fff"}}>
+                  <div style={{fontWeight:700}}>{p.name}</div>
+                  <div style={{opacity:.75,fontSize:12,marginTop:4}}>{p.client}</div>
+                  <div style={{opacity:.6,fontSize:12,marginTop:4}}>{p.startDate} → {p.endDate}</div>
+                </div>
+              ))
+          }
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PROJECTS
+// ══════════════════════════════════════════════════════════════════════════════
+function ProjectManagement() {
+  const [projects, setProjects] = useState(INIT_PROJECTS);
+  const [modal, setModal]       = useState(false);
+  const [editing, setEditing]   = useState(null);
+  const [tab, setTab]           = useState("list");
+  const blank = { name:"", client:"", startDate:"", endDate:"", status:"Planning", color:"#2563EB" };
+  const [form, setForm] = useState(blank);
+  const f = v => setForm(p => ({...p, ...v}));
+
+  const openAdd  = () => { setForm(blank); setEditing(null); setModal(true); };
+  const openEdit = p  => { setForm({...p}); setEditing(p.id); setModal(true); };
+  const save = () => {
+    if (!form.name || !form.startDate || !form.endDate) { alert("Name and dates are required."); return; }
+    if (editing) setProjects(projects.map(p => p.id===editing ? {...form, id:editing} : p));
+    else         setProjects([...projects, {...form, id:Date.now()}]);
+    setModal(false);
+  };
+  const del = id => { if (confirm("Delete this project?")) setProjects(projects.filter(p => p.id!==id)); };
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <div className="page-title">Project Management</div>
+          <div className="page-sub">Timelines, calendar, and project tracking</div>
+        </div>
+        <button className="btn btn-primary" onClick={openAdd}>
+          <Icon d={I.plus} size={14} color="#fff" /> New Project
+        </button>
+      </div>
+
+      <div className="tabs">
+        <button className={`tab${tab==="list"?" active":""}`} onClick={() => setTab("list")}>Project List</button>
+        <button className={`tab${tab==="cal"?" active":""}`} onClick={() => setTab("cal")}>Calendar</button>
+      </div>
+
+      {tab === "list" && (
+        <div>
+          {projects.map(p => (
+            <div key={p.id} className="project-row" style={{borderLeftColor:p.color}}>
+              <div className="project-info">
+                <div className="project-name">{p.name}</div>
+                <div className="project-client">{p.client}</div>
+                <div className="project-dates">📅 {p.startDate} → {p.endDate}</div>
+              </div>
+              <span className="flex-center gap-2">
+                <Badge status={p.status} />
+                <button className="btn-icon" onClick={() => openEdit(p)}><Icon d={I.edit} size={14} color="#2563eb" /></button>
+                <button className="btn-icon" onClick={() => del(p.id)}><Icon d={I.trash} size={14} color="#dc2626" /></button>
+              </span>
+            </div>
+          ))}
+          {projects.length===0 && <div className="empty-state">No projects yet.</div>}
+        </div>
+      )}
+
+      {tab === "cal" && <CalendarView projects={projects} />}
+
+      {modal && (
+        <Modal title={editing ? "Edit Project" : "Add Project"} onClose={() => setModal(false)} wide>
+          <Field label="Project Name" value={form.name} onChange={v => f({name:v})} required />
+          <Field label="Client / Company" value={form.client} onChange={v => f({client:v})} />
+          <div className="grid-2">
+            <Field label="Start Date" type="date" value={form.startDate} onChange={v => f({startDate:v})} required />
+            <Field label="End Date"   type="date" value={form.endDate}   onChange={v => f({endDate:v})}   required />
+            <Field label="Status" type="select" options={["Planning","Active","Closed"]} value={form.status} onChange={v => f({status:v})} />
+            <div className="field">
+              <label>Calendar Color</label>
+              <input type="color" value={form.color} onChange={e => f({color:e.target.value})} />
+            </div>
+          </div>
+          <div className="modal-footer">
+            <button className="btn btn-secondary" onClick={() => setModal(false)}>Cancel</button>
+            <button className="btn btn-primary" onClick={save}>{editing ? "Save Changes" : "Add Project"}</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// MASTER CALENDAR (standalone page)
+// ══════════════════════════════════════════════════════════════════════════════
+function MasterCalendar() {
+  const [projects] = useState(INIT_PROJECTS);
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <div className="page-title">Master Calendar</div>
+          <div className="page-sub">All projects consolidated — click any day for details</div>
+        </div>
+      </div>
+      <CalendarView projects={projects} />
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// VENDORS
+// ══════════════════════════════════════════════════════════════════════════════
+function VendorList() {
+  const [vendors, setVendors] = useState(INIT_VENDORS);
+  const [modal, setModal]     = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [search, setSearch]   = useState("");
+  const blank = { company:"", contact:"", phone:"", email:"", type:"" };
+  const [form, setForm] = useState(blank);
+  const f = v => setForm(p => ({...p, ...v}));
+
+  const openAdd  = () => { setForm(blank); setEditing(null); setModal(true); };
+  const openEdit = v  => { setForm({...v}); setEditing(v.id); setModal(true); };
+  const save = () => {
+    if (!form.company || !form.contact) { alert("Company and Contact required."); return; }
+    if (editing) setVendors(vendors.map(v => v.id===editing ? {...form, id:editing} : v));
+    else         setVendors([...vendors, {...form, id:Date.now()}]);
+    setModal(false);
+  };
+  const del = id => { if (confirm("Remove this vendor?")) setVendors(vendors.filter(v => v.id!==id)); };
+  const filtered = vendors.filter(v =>
+    [v.company, v.contact, v.type].join(" ").toLowerCase().includes(search.toLowerCase()));
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <div className="page-title">Subcontractors & Vendors</div>
+          <div className="page-sub">Manage vendor contacts and subcontractor info</div>
+        </div>
+        <button className="btn btn-primary" onClick={openAdd}>
+          <Icon d={I.plus} size={14} color="#fff" /> Add Vendor
+        </button>
+      </div>
+
+      <div className="search-wrap">
+        <Icon d={I.search} size={15} />
+        <input className="search-input" placeholder="Search company, contact, type…"
+          value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
+
+      <div className="vendor-grid">
+        {filtered.map(v => (
+          <div key={v.id} className="vendor-card">
+            <div className="flex-center" style={{justifyContent:"space-between", marginBottom:8}}>
+              <div>
+                <div style={{fontWeight:700, fontSize:14, color:"#111827"}}>{v.company}</div>
+                {v.type && <span className="badge badge-blue" style={{marginTop:4, display:"inline-block"}}>{v.type}</span>}
+              </div>
+              <div className="vendor-actions">
+                <button className="btn-icon" onClick={() => openEdit(v)}><Icon d={I.edit} size={14} color="#2563eb" /></button>
+                <button className="btn-icon" onClick={() => del(v.id)}><Icon d={I.trash} size={14} color="#dc2626" /></button>
+              </div>
+            </div>
+            <div className="vendor-detail"><Icon d={I.vendor} size={13} color="#9ca3af" />{v.contact}</div>
+            <div className="vendor-detail"><Icon d={I.phone} size={13} color="#9ca3af" /><a href={`tel:${v.phone}`}>{v.phone}</a></div>
+            <div className="vendor-detail"><Icon d={I.email} size={13} color="#9ca3af" /><a href={`mailto:${v.email}`} className="email-link">{v.email}</a></div>
+          </div>
+        ))}
+        {filtered.length===0 && <div className="empty-state" style={{gridColumn:"1/-1"}}>No vendors found.</div>}
+      </div>
+
+      {modal && (
+        <Modal title={editing ? "Edit Vendor" : "Add Vendor"} onClose={() => setModal(false)}>
+          <Field label="Company Name"    value={form.company} onChange={v => f({company:v})} required />
+          <Field label="Primary Contact" value={form.contact} onChange={v => f({contact:v})} required />
+          <Field label="Phone"  value={form.phone} onChange={v => f({phone:v})} />
+          <Field label="Email"  type="email" value={form.email} onChange={v => f({email:v})} />
+          <Field label="Type"   type="select" options={["Delivery","Installation","Drayage","Electrical","Plumbing","Flooring","Other"]} value={form.type} onChange={v => f({type:v})} />
+          <div className="modal-footer">
+            <button className="btn btn-secondary" onClick={() => setModal(false)}>Cancel</button>
+            <button className="btn btn-primary" onClick={save}>{editing ? "Save Changes" : "Add Vendor"}</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DOCUMENTS
+// ══════════════════════════════════════════════════════════════════════════════
+function DocumentRepo() {
+  const [docs, setDocs]         = useState(INIT_DOCS);
+  const [modal, setModal]       = useState(false);
+  const [filter, setFilter]     = useState("All");
+  const [search, setSearch]     = useState("");
+  const blank = { name:"", project:"", type:"pdf", size:"" };
+  const [form, setForm] = useState(blank);
+  const fileRef = useRef();
+  const f = v => setForm(p => ({...p, ...v}));
+  const projectNames = INIT_PROJECTS.map(p => p.name);
+
+  const save = () => {
+    if (!form.name) { alert("File name required."); return; }
+    setDocs([...docs, {...form, id:Date.now(), uploadDate:new Date().toISOString().split("T")[0]}]);
+    setModal(false);
+  };
+  const del = id => { if (confirm("Delete document?")) setDocs(docs.filter(d => d.id!==id)); };
+
+  const filtered = docs.filter(d => {
+    const mp = filter==="All" || d.project===filter;
+    const ms = d.name.toLowerCase().includes(search.toLowerCase()) || d.project.toLowerCase().includes(search.toLowerCase());
+    return mp && ms;
+  });
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <div className="page-title">Document Repository</div>
+          <div className="page-sub">Store prints, CAD files, schedules, and project documents</div>
+        </div>
+        <button className="btn btn-primary" onClick={() => { setForm(blank); setModal(true); }}>
+          <Icon d={I.upload} size={14} color="#fff" /> Upload Document
+        </button>
+      </div>
+
+      <div className="filters-row">
+        <div className="search-wrap" style={{flex:1, minWidth:200, marginBottom:0}}>
+          <Icon d={I.search} size={15} />
+          <input className="search-input" placeholder="Search documents…"
+            value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+        <select className="filter-select" value={filter} onChange={e => setFilter(e.target.value)}>
+          <option value="All">All Projects</option>
+          {projectNames.map(p => <option key={p} value={p}>{p.split("–")[0].trim()}</option>)}
+        </select>
+      </div>
+
+      <div className="doc-grid">
+        {filtered.map(d => (
+          <div key={d.id} className="doc-card">
+            <div className="doc-actions">
+              <button className="btn-icon"><Icon d={I.download} size={13} color="#2563eb" /></button>
+              <button className="btn-icon" onClick={() => del(d.id)}><Icon d={I.trash} size={13} color="#dc2626" /></button>
+            </div>
+            <div className="file-icon">{fileIcon(d.type)}</div>
+            <div className="doc-name">{d.name}</div>
+            <div className="doc-project">{d.project}</div>
+            <div className="doc-meta">
+              <span>{d.uploadDate}</span>
+              <span className="file-type-badge">{d.type} · {d.size}</span>
+            </div>
+          </div>
+        ))}
+        {filtered.length===0 && <div className="empty-state" style={{gridColumn:"1/-1"}}>No documents found.</div>}
+      </div>
+
+      {modal && (
+        <Modal title="Upload Document" onClose={() => setModal(false)}>
+          <Field label="File Name" value={form.name} onChange={v => f({name:v})} required />
+          <Field label="Associated Project" type="select" options={projectNames} value={form.project} onChange={v => f({project:v})} />
+          <Field label="File Type" type="select" options={["pdf","dwg","xlsx","docx","png","jpg","other"]} value={form.type} onChange={v => f({type:v})} />
+          <Field label="File Size (e.g. 2.4 MB)" value={form.size} onChange={v => f({size:v})} />
+          <div className="upload-zone" onClick={() => fileRef.current?.click()}>
+            <Icon d={I.upload} size={28} color="#9ca3af" style={{display:"block", margin:"0 auto"}} />
+            <p>Click to select file or drag & drop</p>
+            <p style={{fontSize:11,marginTop:4,color:"#d1d5db"}}>PDF, DWG, XLSX, DOCX, PNG, JPG</p>
+            <input ref={fileRef} type="file" style={{display:"none"}} onChange={e => {
+              const file = e.target.files?.[0];
+              if (file) {
+                const ext = file.name.split(".").pop().toLowerCase();
+                f({ name:file.name, type:ext, size:`${(file.size/1048576).toFixed(1)} MB` });
+              }
+            }} />
+          </div>
+          <div className="modal-footer">
+            <button className="btn btn-secondary" onClick={() => setModal(false)}>Cancel</button>
+            <button className="btn btn-primary" onClick={save}>
+              <Icon d={I.upload} size={13} color="#fff" /> Upload
+            </button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PUNCH LIST
+// ══════════════════════════════════════════════════════════════════════════════
+function PunchList() {
+  const [items, setItems]         = useState(INIT_PUNCH);
+  const [modal, setModal]         = useState(false);
+  const [editing, setEditing]     = useState(null);
+  const [filterProj, setFilterP]  = useState("All");
+  const [filterStat, setFilterS]  = useState("All");
+  const blank = { project:"", location:"", issue:"", notes:"", status:"Open", date:new Date().toISOString().split("T")[0], image:null };
+  const [form, setForm] = useState(blank);
+  const imgRef = useRef();
+  const f = v => setForm(p => ({...p, ...v}));
+
+  const openAdd  = () => { setForm(blank); setEditing(null); setModal(true); };
+  const openEdit = i  => { setForm({...i}); setEditing(i.id); setModal(true); };
+  const save = () => {
+    if (!form.project || !form.issue) { alert("Project and issue required."); return; }
+    if (editing) setItems(items.map(i => i.id===editing ? {...form, id:editing} : i));
+    else         setItems([...items, {...form, id:Date.now()}]);
+    setModal(false);
+  };
+  const del  = id => { if (confirm("Delete item?")) setItems(items.filter(i => i.id!==id)); };
+  const cycle = id => {
+    const order = ["Open","In Progress","Resolved"];
+    setItems(items.map(i => i.id===id ? {...i, status:order[(order.indexOf(i.status)+1)%order.length]} : i));
+  };
+
+  const counts = {
+    Open:        items.filter(i=>i.status==="Open").length,
+    "In Progress": items.filter(i=>i.status==="In Progress").length,
+    Resolved:    items.filter(i=>i.status==="Resolved").length,
+  };
+
+  const projectNames = INIT_PROJECTS.map(p=>p.name);
+  const filtered = items.filter(i =>
+    (filterProj==="All" || i.project===filterProj) &&
+    (filterStat==="All" || i.status===filterStat));
+
+  const punchBorderColor = s => s==="Open" ? "#ef4444" : s==="In Progress" ? "#f59e0b" : "#10b981";
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <div className="page-title">Punch List</div>
+          <div className="page-sub">Track deficiencies, issues, and field corrections</div>
+        </div>
+        <button className="btn btn-primary" onClick={openAdd}>
+          <Icon d={I.plus} size={14} color="#fff" /> Add Item
+        </button>
+      </div>
+
+      <div className="punch-stats">
+        {[["Open", counts.Open, "stat-red"], ["In Progress", counts["In Progress"], "stat-amber"], ["Resolved", counts.Resolved, "stat-green"]].map(([label, count, cls]) => (
+          <div key={label} className={`stat-card ${cls}${filterStat===label?" ring":""}`}
+            onClick={() => setFilterS(filterStat===label ? "All" : label)}>
+            <div className="stat-num">{count}</div>
+            <div className="stat-label">{label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="filters-row">
+        <select className="filter-select" value={filterProj} onChange={e => setFilterP(e.target.value)}>
+          <option value="All">All Projects</option>
+          {projectNames.map(p => <option key={p} value={p}>{p.split("–")[0].trim()}</option>)}
+        </select>
+      </div>
+
+      {filtered.map(item => (
+        <div key={item.id} className="punch-item" style={{borderLeftColor:punchBorderColor(item.status)}}>
+          <div className="punch-item-body">
+            <div className="flex-center" style={{justifyContent:"space-between", flexWrap:"wrap", gap:8}}>
+              <span style={{fontWeight:700, fontSize:14, color:"#111827"}}>{item.issue}</span>
+              <span className="flex-center gap-2">
+                <span onClick={() => cycle(item.id)} style={{cursor:"pointer"}} title="Click to advance status">
+                  <Badge status={item.status} />
+                </span>
+                <button className="btn-icon" onClick={() => openEdit(item)}><Icon d={I.edit} size={14} color="#2563eb" /></button>
+                <button className="btn-icon" onClick={() => del(item.id)}><Icon d={I.trash} size={14} color="#dc2626" /></button>
+              </span>
+            </div>
+            <div className="punch-meta">
+              <span>📁 {item.project}</span>
+              <span>📍 {item.location}</span>
+              <span>📅 {item.date}</span>
+            </div>
+            {item.notes && <div className="punch-notes">{item.notes}</div>}
+            {item.image && <img className="punch-img" src={item.image} alt="punch" />}
+          </div>
+        </div>
+      ))}
+      {filtered.length===0 && <div className="empty-state">No punch list items found.</div>}
+
+      {modal && (
+        <Modal title={editing ? "Edit Punch Item" : "New Punch Item"} onClose={() => setModal(false)} wide>
+          <Field label="Project" type="select" options={projectNames} value={form.project} onChange={v => f({project:v})} required />
+          <div className="grid-2">
+            <Field label="Location" value={form.location} onChange={v => f({location:v})} />
+            <Field label="Date" type="date" value={form.date} onChange={v => f({date:v})} />
+          </div>
+          <Field label="Issue / Deficiency" type="textarea" value={form.issue} onChange={v => f({issue:v})} required />
+          <Field label="Notes" type="textarea" value={form.notes} onChange={v => f({notes:v})} />
+          <Field label="Status" type="select" options={["Open","In Progress","Resolved"]} value={form.status} onChange={v => f({status:v})} />
+          <div className="field">
+            <label>Photo</label>
+            {form.image ? (
+              <div className="photo-preview">
+                <img src={form.image} alt="preview" />
+                <button className="photo-remove" onClick={() => f({image:null})}>✕</button>
+              </div>
+            ) : (
+              <div className="upload-zone" onClick={() => imgRef.current?.click()}>
+                <Icon d={I.image} size={24} color="#9ca3af" style={{display:"block",margin:"0 auto"}} />
+                <p>Click to attach a photo</p>
+                <input ref={imgRef} type="file" accept="image/*" style={{display:"none"}} onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (file) { const r=new FileReader(); r.onload=ev=>f({image:ev.target.result}); r.readAsDataURL(file); }
+                }} />
+              </div>
+            )}
+          </div>
+          <div className="modal-footer">
+            <button className="btn btn-secondary" onClick={() => setModal(false)}>Cancel</button>
+            <button className="btn btn-primary" onClick={save}>{editing ? "Save Changes" : "Add Item"}</button>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// MAIN APP SHELL
+// ══════════════════════════════════════════════════════════════════════════════
+const NAV = [
+  { id:"orders",   label:"Orders",      icon:I.orders,   group:"Order Management" },
+  { id:"projects", label:"Projects",    icon:I.projects, group:"Project Management" },
+  { id:"calendar", label:"Calendar",    icon:I.calendar, group:"Project Management" },
+  { id:"vendors",  label:"Vendors",     icon:I.vendor,   group:"Project Management" },
+  { id:"documents",label:"Documents",   icon:I.docs,     group:"Project Management" },
+  { id:"punch",    label:"Punch List",  icon:I.punch,    group:"Project Management" },
+];
+
+function SidebarContent({ page, setPage, close }) {
+  const groups = ["Order Management","Project Management"];
+  return (
+    <div className="sidebar" style={{width:"100%"}}>
+      <div className="sidebar-logo">
+        <div className="logo-badge">CA</div>
+        <div>
+          <div className="logo-text">Color Art</div>
+          <div className="logo-sub">St. Louis, MO</div>
+        </div>
+      </div>
+      <div className="sidebar-nav">
+        {groups.map(g => (
+          <div key={g}>
+            <div className="nav-section-label">{g}</div>
+            {NAV.filter(n=>n.group===g).map(n => (
+              <button key={n.id}
+                className={`nav-link${page===n.id?" active":""}`}
+                onClick={() => { setPage(n.id); close && close(); }}>
+                <Icon d={n.icon} size={16} color={page===n.id ? "#fff" : "rgba(255,255,255,.65)"} />
+                {n.label}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="sidebar-footer">© 2025 Color Art</div>
+    </div>
+  );
+}
+
+function App() {
+  const [page, setPage]   = useState("orders");
+  const [mobOpen, setMob] = useState(false);
+  const current = NAV.find(n=>n.id===page) || NAV[0];
+
+  const pages = {
+    orders:    <OrderManagement />,
+    projects:  <ProjectManagement />,
+    calendar:  <MasterCalendar />,
+    vendors:   <VendorList />,
+    documents: <DocumentRepo />,
+    punch:     <PunchList />,
+  };
+
+  return (
+    <div className="app">
+      {/* Desktop sidebar */}
+      <div className="sidebar" style={{display:""}}>
+        <SidebarContent page={page} setPage={setPage} />
+      </div>
+
+      {/* Mobile overlay */}
+      {mobOpen && (
+        <div className="mobile-overlay open">
+          <div className="overlay-bg" onClick={() => setMob(false)} />
+          <div className="mobile-sidebar">
+            <SidebarContent page={page} setPage={setPage} close={() => setMob(false)} />
+          </div>
+        </div>
+      )}
+
+      {/* Main */}
+      <div className="main">
+        <div className="topbar">
+          <div className="flex-center gap-2">
+            <button className="hamburger" onClick={() => setMob(true)}>
+              <Icon d={I.menu} size={20} />
+            </button>
+            <div>
+              <div className="topbar-title">{current.label}</div>
+              <div className="topbar-sub">{current.group}</div>
+            </div>
+          </div>
+          <div className="topbar-avatar">C</div>
+        </div>
+        <div className="content">
+          {pages[page]}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
