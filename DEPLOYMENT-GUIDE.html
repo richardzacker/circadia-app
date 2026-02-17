@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deploy Circadia App to GitHub Pages – Step-by-Step Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #F5F6F7;
+      color: #1C2B39;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    .hero {
+      background: #1C2B39;
+      padding: 48px 40px 40px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(42,191,176,.15);
+      border: 1px solid rgba(42,191,176,.3);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2ABFB0;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      color: #fff;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      color: rgba(255,255,255,.55);
+      font-size: 15px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    .hero-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: rgba(255,255,255,.5);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .hero-chip span {
+      color: #2ABFB0;
+      font-weight: 700;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      background: #fff;
+      border: 1px solid #E2E6EA;
+      border-radius: 16px;
+      padding: 20px 28px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .prog-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 64px;
+      position: relative;
+    }
+    .prog-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 16px;
+      left: calc(50% + 16px);
+      right: calc(-50% + 16px);
+      height: 2px;
+      background: #E2E6EA;
+    }
+    .prog-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2ABFB0;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+    }
+    .prog-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #6B7A8D;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* ── Step cards ── */
+    .step-card {
+      background: #fff;
+      border: 1px solid #E2E6EA;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      background: #1C2B39;
+    }
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #2ABFB0;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title {
+      flex: 1;
+    }
+    .step-title h2 {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.2px;
+    }
+    .step-title p {
+      color: rgba(255,255,255,.5);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .step-body {
+      padding: 24px;
+    }
+
+    /* ── Instructions ── */
+    .instruction {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+    .instruction:last-child { margin-bottom: 0; }
+    .inst-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(42,191,176,.12);
+      color: #2ABFB0;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .inst-content { flex: 1; }
+    .inst-content p {
+      font-size: 14px;
+      color: #1C2B39;
+      line-height: 1.55;
+    }
+    .inst-content strong { font-weight: 700; }
+
+    /* ── Mock UI screenshots ── */
+    .mock-ui {
+      margin-top: 14px;
+      border-radius: 12px;
+      border: 1px solid #E2E6EA;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(28,43,57,.08);
+    }
+    .mock-titlebar {
+      background: #f0f2f5;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid #E2E6EA;
+    }
+    .mock-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .mock-dot.red    { background: #ff5f57; }
+    .mock-dot.yellow { background: #febc2e; }
+    .mock-dot.green  { background: #28c840; }
+    .mock-url {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #E2E6EA;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: #6B7A8D;
+      font-family: 'DM Mono', monospace;
+      margin: 0 8px;
+    }
+    .mock-body {
+      padding: 16px 20px;
+      font-size: 13px;
+    }
+
+    /* GitHub-style UI mocks */
+    .gh-header {
+      background: #24292f;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .gh-logo { color: #fff; font-weight: 800; font-size: 15px; }
+    .gh-nav { display: flex; gap: 14px; }
+    .gh-nav-item { color: rgba(255,255,255,.7); font-size: 12px; font-weight: 600; }
+    .gh-green-btn {
+      display: inline-block;
+      background: #2da44e;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 6px;
+    }
+    .gh-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .gh-input {
+      flex: 1;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      background: #fff;
+      color: #1C2B39;
+      min-width: 160px;
+    }
+    .gh-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1C2B39;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .gh-radio-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .gh-radio {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: #1C2B39;
+    }
+    .gh-radio-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid #0969da;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .gh-radio-dot.filled::after {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #0969da;
+    }
+    .gh-section {
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .gh-section-header {
+      background: #f6f8fa;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1C2B39;
+      border-bottom: 1px solid #d0d7de;
+    }
+    .gh-section-body {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #1C2B39;
+    }
+    .gh-select {
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: #1C2B39;
+      min-width: 100px;
+    }
+    .gh-file-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+    .gh-file-row:last-child { border-bottom: none; }
+    .gh-file-icon { font-size: 16px; }
+
+    /* ── Callout boxes ── */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      align-items: flex-start;
+    }
+    .callout-teal {
+      background: rgba(42,191,176,.08);
+      border: 1px solid rgba(42,191,176,.25);
+      color: #0d6e66;
+    }
+    .callout-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+    .callout-blue {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+    .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .callout p { line-height: 1.5; }
+    .callout strong { font-weight: 700; }
+
+    /* ── Code snippet ── */
+    .code-block {
+      background: #1C2B39;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: #2ABFB0;
+      margin-top: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .code-comment { color: rgba(255,255,255,.35); }
+
+    /* ── URL display ── */
+    .url-display {
+      background: #f0faf9;
+      border: 1px solid rgba(42,191,176,.3);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: #0d6e66;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .url-display span { font-size: 16px; }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid #E2E6EA;
+      margin: 32px 0;
+    }
+
+    /* ── Summary card ── */
+    .summary-card {
+      background: #1C2B39;
+      border-radius: 18px;
+      padding: 28px 32px;
+      color: #fff;
+      margin-top: 40px;
+    }
+    .summary-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .summary-row:last-child { margin-bottom: 0; }
+    .check-circle {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #2ABFB0;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .summary-row span { color: rgba(255,255,255,.7); }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: #9ca3af;
+      font-size: 12px;
+      border-top: 1px solid #E2E6EA;
+    }
+    .footer a { color: #2ABFB0; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 24px; }
+      .container { padding: 24px 16px 60px; }
+      .progress-bar { display: none; }
+      .step-body { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-badge">📖 Deployment Guide</div>
+  <h1>Deploy Circadia App to GitHub Pages</h1>
+  <p>Get your Order & Project Management app live with a free, permanent URL — no credit card required.</p>
+  <div class="hero-meta">
+    <div class="hero-chip">⏱ Time: <span>~10 minutes</span></div>
+    <div class="hero-chip">💰 Cost: <span>Free forever</span></div>
+    <div class="hero-chip">🛠 Skill level: <span>Beginner</span></div>
+  </div>
+</div>
+
+<!-- ── Container ── -->
+<div class="container">
+
+  <!-- Progress bar -->
+  <div class="progress-bar">
+    <div class="prog-step">
+      <div class="prog-num">1</div>
+      <div class="prog-label">Create Account</div>
+    </div>
+    <div class="prog-step">
+      <div class="prog-num">2</div>
+      <div class="prog-label">New Repo</div>
+    </div>
+    <div class="prog-step">
+      <div class="prog-num">3</div>
+      <div class="prog-label">Upload File</div>
+    </div>
+    <div class="prog-step">
+      <div class="prog-num">4</div>
+      <div class="prog-label">Enable Pages</div>
+    </div>
+    <div class="prog-step">
+      <div class="prog-num">5</div>
+      <div class="prog-label">Go Live!</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STEP 1 – Create / Log in to GitHub
+  ═════════════════════════════════════════ -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-number">1</div>
+      <div class="step-title">
+        <h2>Create a GitHub Account (or Log In)</h2>
+        <p>You need a free GitHub account — takes 2 minutes if you don't have one</p>
+      </div>
+    </div>
+    <div class="step-body">
+
+      <div class="instruction">
+        <div class="inst-num">A</div>
+        <div class="inst-content">
+          <p>Go to <strong><a href="https://github.com" target="_blank" style="color:#2ABFB0;">github.com</a></strong> in your browser.</p>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">B</div>
+        <div class="inst-content">
+          <p>If you already have an account, click <strong>Sign in</strong> in the top right. Otherwise click <strong>Sign up</strong> and follow the prompts to create a free account.</p>
+          <div class="mock-ui">
+            <div class="gh-header">
+              <div class="gh-logo">⬡ GitHub</div>
+              <div class="gh-nav">
+                <div class="gh-nav-item">Product</div>
+                <div class="gh-nav-item">Solutions</div>
+                <div class="gh-nav-item">Pricing</div>
+              </div>
+              <div style="margin-left:auto; display:flex; gap:10px;">
+                <span style="color:rgba(255,255,255,.7); font-size:12px; font-weight:600; padding:5px 10px; border:1px solid rgba(255,255,255,.2); border-radius:6px;">Sign in</span>
+                <span class="gh-green-btn">Sign up</span>
+              </div>
+            </div>
+            <div style="padding:20px 24px; text-align:center; background:#fff;">
+              <div style="font-size:24px; font-weight:800; color:#1C2B39; margin-bottom:6px;">Let's build from here</div>
+              <div style="color:#6B7A8D; font-size:13px;">The world's leading AI-powered developer platform.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-teal">
+        <div class="callout-icon">✅</div>
+        <p><strong>Already have an account?</strong> Skip straight to Step 2 once you're signed in.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STEP 2 – Create a New Repository
+  ═════════════════════════════════════════ -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-number">2</div>
+      <div class="step-title">
+        <h2>Create a New Repository</h2>
+        <p>A repository is just a folder that stores your app's files on GitHub</p>
+      </div>
+    </div>
+    <div class="step-body">
+
+      <div class="instruction">
+        <div class="inst-num">A</div>
+        <div class="inst-content">
+          <p>After logging in, click the <strong>＋</strong> icon in the top-right corner of GitHub, then click <strong>"New repository"</strong>.</p>
+          <div class="mock-ui">
+            <div class="gh-header" style="justify-content:flex-end;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#2ABFB0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;">C</div>
+              <div style="color:#fff;font-size:18px;margin-left:10px;cursor:pointer;">＋ ▾</div>
+            </div>
+            <div style="background:#fff;border:1px solid #d0d7de;border-radius:0 0 8px 8px;width:200px;margin-left:auto;margin-right:16px;font-size:13px;overflow:hidden;">
+              <div style="padding:8px 16px;border-bottom:1px solid #f0f0f0;font-weight:700;color:#2ABFB0;">New repository</div>
+              <div style="padding:8px 16px;color:#6B7A8D;">New codespace</div>
+              <div style="padding:8px 16px;color:#6B7A8D;">New gist</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">B</div>
+        <div class="inst-content">
+          <p>On the "Create a new repository" page, fill in the following fields:</p>
+          <div class="mock-ui">
+            <div class="mock-titlebar">
+              <div class="mock-dot red"></div><div class="mock-dot yellow"></div><div class="mock-dot green"></div>
+              <div class="mock-url">github.com/new</div>
+            </div>
+            <div class="mock-body">
+              <div style="margin-bottom:16px;">
+                <span class="gh-label">Repository name *</span>
+                <div class="gh-input-row">
+                  <div class="gh-input" style="max-width:120px; color:#6B7A8D;">your-username /</div>
+                  <div class="gh-input" style="background:#f0faf9; border-color:#2ABFB0; color:#0d6e66; font-weight:700;">circadia-app</div>
+                </div>
+                <div style="font-size:11px;color:#6B7A8D;margin-top:5px;">Tip: Name it <strong>circadia-app</strong> — this becomes part of your URL</div>
+              </div>
+              <div style="margin-bottom:16px;">
+                <span class="gh-label">Description (optional)</span>
+                <div class="gh-input" style="color:#6B7A8D;">Circadia Order & Project Management App</div>
+              </div>
+              <div>
+                <span class="gh-label">Visibility</span>
+                <div class="gh-radio-row">
+                  <div class="gh-radio">
+                    <div class="gh-radio-dot filled"></div>
+                    <strong>Public</strong> — required for free GitHub Pages
+                  </div>
+                  <div class="gh-radio">
+                    <div class="gh-radio-dot"></div>
+                    <span style="color:#9ca3af;">Private</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">C</div>
+        <div class="inst-content">
+          <p>Scroll down and click the green <strong>"Create repository"</strong> button. Leave all other settings at their defaults.</p>
+          <div style="margin-top:12px;">
+            <span class="gh-green-btn" style="font-size:14px; padding:8px 20px; border-radius:8px;">Create repository</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-amber">
+        <div class="callout-icon">⚠️</div>
+        <p><strong>Important:</strong> Set the repository to <strong>Public</strong>. GitHub Pages is only free for public repositories. Your app data is just the HTML file — there's no sensitive information stored in it.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STEP 3 – Upload Your File
+  ═════════════════════════════════════════ -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-number">3</div>
+      <div class="step-title">
+        <h2>Upload the <code style="background:rgba(255,255,255,.15);padding:2px 8px;border-radius:5px;font-size:14px;">index.html</code> File</h2>
+        <p>Drag and drop your Circadia app file into the new repository</p>
+      </div>
+    </div>
+    <div class="step-body">
+
+      <div class="instruction">
+        <div class="inst-num">A</div>
+        <div class="inst-content">
+          <p>First, <strong>rename your downloaded file</strong> to exactly <code style="background:#f0f2f5;padding:2px 7px;border-radius:5px;font-family:'DM Mono',monospace;font-size:12px;color:#1C2B39;">index.html</code> on your computer. GitHub Pages specifically looks for this filename.</p>
+          <div class="callout callout-blue" style="margin-top:10px;">
+            <div class="callout-icon">💡</div>
+            <p>Your downloaded file is probably named <strong>circadia.html</strong>. Right-click it → Rename → change to <strong>index.html</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">B</div>
+        <div class="inst-content">
+          <p>In your new (empty) repository, click <strong>"uploading an existing file"</strong> — you'll see this link in the center of the page.</p>
+          <div class="mock-ui">
+            <div class="mock-titlebar">
+              <div class="mock-dot red"></div><div class="mock-dot yellow"></div><div class="mock-dot green"></div>
+              <div class="mock-url">github.com/your-username/circadia-app</div>
+            </div>
+            <div class="mock-body" style="text-align:center; padding:30px 20px;">
+              <div style="font-size:40px; margin-bottom:12px;">📁</div>
+              <div style="font-size:15px;font-weight:700;color:#1C2B39;margin-bottom:8px;">Quick setup — if you've done this kind of thing before</div>
+              <div style="font-size:13px;color:#6B7A8D;">
+                Get started by
+                <a href="#" style="color:#2ABFB0;font-weight:700;">creating a new file</a>
+                or
+                <a href="#" style="color:#2ABFB0;font-weight:700;">uploading an existing file</a>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">C</div>
+        <div class="inst-content">
+          <p>Drag your <strong>index.html</strong> file into the upload area, or click <strong>"choose your files"</strong> to browse for it.</p>
+          <div class="mock-ui">
+            <div class="mock-titlebar">
+              <div class="mock-dot red"></div><div class="mock-dot yellow"></div><div class="mock-dot green"></div>
+              <div class="mock-url">github.com/your-username/circadia-app/upload</div>
+            </div>
+            <div class="mock-body">
+              <div style="border:2px dashed #d0d7de; border-radius:10px; padding:32px; text-align:center; background:#f6f8fa; margin-bottom:16px;">
+                <div style="font-size:32px;margin-bottom:8px;">📄</div>
+                <div style="font-size:13px;color:#1C2B39;font-weight:600;">Drag files here to add them to your repository</div>
+                <div style="font-size:12px;color:#6B7A8D;margin-top:4px;">or <a href="#" style="color:#2ABFB0;">choose your files</a></div>
+              </div>
+              <div class="gh-file-row">
+                <span class="gh-file-icon">📄</span>
+                <span style="font-family:'DM Mono',monospace;font-size:13px;color:#2ABFB0;font-weight:700;">index.html</span>
+                <span style="color:#6B7A8D;font-size:12px;margin-left:auto;">60 KB — ready to upload</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">D</div>
+        <div class="inst-content">
+          <p>Scroll down to the <strong>"Commit changes"</strong> section. Leave the message as-is or type something like <em>"Add Circadia app"</em>. Then click <strong>"Commit changes"</strong>.</p>
+          <div class="mock-ui">
+            <div class="mock-body">
+              <div class="gh-section">
+                <div class="gh-section-header">Commit changes</div>
+                <div class="gh-section-body">
+                  <div style="margin-bottom:10px;">
+                    <div class="gh-label">Commit message</div>
+                    <div class="gh-input" style="background:#f0faf9;border-color:#2ABFB0;color:#0d6e66;">Add Circadia app</div>
+                  </div>
+                  <div style="margin-top:14px;">
+                    <span class="gh-green-btn">Commit changes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STEP 4 – Enable GitHub Pages
+  ═════════════════════════════════════════ -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-number">4</div>
+      <div class="step-title">
+        <h2>Enable GitHub Pages</h2>
+        <p>This is the switch that makes your file accessible as a live website</p>
+      </div>
+    </div>
+    <div class="step-body">
+
+      <div class="instruction">
+        <div class="inst-num">A</div>
+        <div class="inst-content">
+          <p>From your repository page, click the <strong>⚙ Settings</strong> tab in the top navigation bar.</p>
+          <div class="mock-ui">
+            <div class="mock-titlebar">
+              <div class="mock-dot red"></div><div class="mock-dot yellow"></div><div class="mock-dot green"></div>
+              <div class="mock-url">github.com/your-username/circadia-app</div>
+            </div>
+            <div style="background:#fff; border-bottom:1px solid #d0d7de; padding:0 20px; display:flex; gap:0; overflow-x:auto;">
+              <div style="padding:12px 14px;font-size:13px;color:#6B7A8D;border-bottom:2px solid transparent;white-space:nowrap;">⌨️ Code</div>
+              <div style="padding:12px 14px;font-size:13px;color:#6B7A8D;border-bottom:2px solid transparent;white-space:nowrap;">🔍 Issues</div>
+              <div style="padding:12px 14px;font-size:13px;color:#6B7A8D;border-bottom:2px solid transparent;white-space:nowrap;">🔄 Pull requests</div>
+              <div style="padding:12px 14px;font-size:13px;color:#1C2B39;font-weight:700;border-bottom:2px solid #2ABFB0;white-space:nowrap;">⚙️ Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">B</div>
+        <div class="inst-content">
+          <p>In the left sidebar of Settings, scroll down and click <strong>"Pages"</strong>.</p>
+          <div class="mock-ui">
+            <div class="mock-body" style="display:flex; gap:0; padding:0;">
+              <div style="width:180px; border-right:1px solid #e2e6ea; padding:12px 0; flex-shrink:0;">
+                <div style="padding:6px 16px; font-size:12px; font-weight:700; color:#6B7A8D; text-transform:uppercase; letter-spacing:.05em;">Code and automation</div>
+                <div style="padding:7px 16px; font-size:13px; color:#6B7A8D;">Branches</div>
+                <div style="padding:7px 16px; font-size:13px; color:#6B7A8D;">Tags</div>
+                <div style="padding:7px 16px; font-size:13px; color:#fff; background:#2ABFB0; font-weight:700; border-radius:6px; margin:2px 8px;">📄 Pages</div>
+                <div style="padding:7px 16px; font-size:13px; color:#6B7A8D;">Actions</div>
+              </div>
+              <div style="flex:1; padding:16px; font-size:13px; color:#6B7A8D;">
+                Select "Pages" from the left sidebar to configure your site.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">C</div>
+        <div class="inst-content">
+          <p>Under <strong>"Build and deployment"</strong> → <strong>Source</strong>, click the dropdown and select <strong>"Deploy from a branch"</strong>.</p>
+          <div class="mock-ui">
+            <div class="mock-body">
+              <div style="margin-bottom:16px;">
+                <div style="font-size:16px;font-weight:800;color:#1C2B39;margin-bottom:16px;">GitHub Pages</div>
+                <div class="gh-section">
+                  <div class="gh-section-header">Build and deployment</div>
+                  <div class="gh-section-body">
+                    <div class="gh-label">Source</div>
+                    <select class="gh-select" style="background:#f0faf9;border-color:#2ABFB0;color:#0d6e66;font-weight:700;">
+                      <option>Deploy from a branch</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">D</div>
+        <div class="inst-content">
+          <p>Under <strong>"Branch"</strong>, set the first dropdown to <strong>"main"</strong> and the second dropdown to <strong>"/ (root)"</strong>. Then click <strong>Save</strong>.</p>
+          <div class="mock-ui">
+            <div class="mock-body">
+              <div class="gh-section">
+                <div class="gh-section-header">Branch</div>
+                <div class="gh-section-body">
+                  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <select class="gh-select" style="background:#f0faf9;border-color:#2ABFB0;color:#0d6e66;font-weight:700;">
+                      <option>main</option>
+                    </select>
+                    <select class="gh-select" style="background:#f0faf9;border-color:#2ABFB0;color:#0d6e66;font-weight:700;">
+                      <option>/ (root)</option>
+                    </select>
+                    <span class="gh-green-btn">Save</span>
+                  </div>
+                  <div style="font-size:11px;color:#6B7A8D;margin-top:8px;">This tells GitHub Pages to serve files directly from your main branch root folder.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STEP 5 – Visit Your Live App!
+  ═════════════════════════════════════════ -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-number">5</div>
+      <div class="step-title">
+        <h2>Visit Your Live App 🎉</h2>
+        <p>GitHub will build and deploy your site — usually takes about 1–2 minutes</p>
+      </div>
+    </div>
+    <div class="step-body">
+
+      <div class="instruction">
+        <div class="inst-num">A</div>
+        <div class="inst-content">
+          <p>After clicking Save, <strong>stay on the Pages settings page</strong> and wait about 60–90 seconds. Refresh the page. You'll see a green banner appear at the top with your live URL.</p>
+          <div class="mock-ui">
+            <div class="mock-body">
+              <div style="background:#f0faf9;border:1px solid #2ABFB0;border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:12px;">
+                <span style="font-size:20px;">✅</span>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:#0d6e66;">Your site is live at</div>
+                  <div style="font-family:'DM Mono',monospace;font-size:13px;color:#2ABFB0;margin-top:2px;">https://your-username.github.io/circadia-app/</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">B</div>
+        <div class="inst-content">
+          <p>Click the link — your Circadia app is now <strong>live on the internet</strong> with a permanent URL you can share with your team!</p>
+          <div class="url-display">
+            <span>🌐</span>
+            https://<strong>your-username</strong>.github.io/<strong>circadia-app</strong>/
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-amber">
+        <div class="callout-icon">⏳</div>
+        <p><strong>Don't see the green banner yet?</strong> It can take up to 2 minutes for the first deploy. Check the <strong>Actions</strong> tab in your repository — you'll see a yellow spinner while it's building, which turns green when done.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       BONUS – How to Update the App Later
+  ═════════════════════════════════════════ -->
+  <div class="step-card" style="border-color: rgba(42,191,176,.3);">
+    <div class="step-header" style="background: linear-gradient(135deg, #1C2B39, #0d4f49);">
+      <div class="step-number" style="background: rgba(42,191,176,.3);">🔄</div>
+      <div class="step-title">
+        <h2>Bonus: How to Update the App Later</h2>
+        <p>When you get a new version of the file, here's how to push it live</p>
+      </div>
+    </div>
+    <div class="step-body">
+
+      <div class="instruction">
+        <div class="inst-num">1</div>
+        <div class="inst-content">
+          <p>Go to your repository on GitHub and click on <strong>index.html</strong> in the file list.</p>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">2</div>
+        <div class="inst-content">
+          <p>Click the <strong>pencil ✏️ icon</strong> (Edit this file) in the top right of the file view. This opens a text editor.</p>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <div class="inst-num">3</div>
+        <div class="inst-content">
+          <p>Alternatively, you can go to the repository, click <strong>Add file → Upload files</strong>, and upload your new <strong>index.html</strong>. GitHub will replace the old one automatically.</p>
+          <div class="callout callout-blue" style="margin-top:10px;">
+            <div class="callout-icon">💡</div>
+            <p>GitHub Pages automatically republishes within ~1–2 minutes every time you update a file. Your URL never changes.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <h3>✅ What you've accomplished</h3>
+    <div class="summary-row">
+      <div class="check-circle">✓</div>
+      <span>Created a free GitHub repository to host your app</span>
+    </div>
+    <div class="summary-row">
+      <div class="check-circle">✓</div>
+      <span>Uploaded your Circadia HTML file as <code style="background:rgba(255,255,255,.1);padding:1px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-size:12px;">index.html</code></span>
+    </div>
+    <div class="summary-row">
+      <div class="check-circle">✓</div>
+      <span>Enabled GitHub Pages to serve it as a live website</span>
+    </div>
+    <div class="summary-row">
+      <div class="check-circle">✓</div>
+      <span>Got a permanent, shareable URL — free forever, no credits needed</span>
+    </div>
+    <div class="summary-row">
+      <div class="check-circle">✓</div>
+      <span>Know how to push updates whenever the app changes</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  Guide created for <strong>Circadia</strong> — St. Louis, MO &nbsp;|&nbsp;
+  Questions? Visit <a href="https://docs.github.com/en/pages" target="_blank">GitHub Pages documentation</a>
+</div>
+
+</body>
+</html>

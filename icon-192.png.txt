@@ -1,0 +1,6 @@
+This is a placeholder for the 192x192 app icon.
+To create real icons:
+1. Use an online tool like https://favicon.io/
+2. Upload the favicon.svg included in this repo
+3. Generate PNG icons at 192x192 and 512x512
+4. Replace these placeholder files
